@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --danger: #f72585;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+        
+        input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            border-color: var(--accent);
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-group button {
+            border-radius: 4px;
+        }
+        
+        .btn-success {
+            background-color: #4caf50;
+        }
+        
+        .btn-info {
+            background-color: var(--accent);
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+        }
+        
+        .task-list {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .task-text {
+            flex: 1;
+            padding: 0 1rem;
+        }
+        
+        .task-status {
+            width: 100px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .completed {
+            color: #4caf50;
+        }
+        
+        .pending {
+            color: #f44336;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>To-Do List App</h1>
+            <p>Stay organized and boost your productivity</p>
+        </header>
+        
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            <button id="addBtn">Add Task</button>
+        </div>
+        
+        <div class="btn-group">
+            <button id="completeBtn" class="btn-success">Complete Selected</button>
+            <button id="productivityBtn" class="btn-info">Show Productivity</button>
+            <button id="motivateBtn" class="btn-warning">Motivate Me!</button>
+        </div>
+        
+        <div class="task-list" id="taskList">
+            <!-- Tasks will be added here dynamically -->
+        </div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <h2 id="modalTitle">Modal Title</h2>
+            <p id="modalContent">Modal content goes here...</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Notification message
+    </div>
+ <script>
+    // DOM Elements
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const completeBtn = document.getElementById('completeBtn');
+    const productivityBtn = document.getElementById('productivityBtn');
+    const motivateBtn = document.getElementById('motivateBtn');
+    const taskList = document.getElementById('taskList');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalContent = document.getElementById('modalContent');
+    const notification = document.getElementById('notification');
+    
+    // Selected task index
+    let selectedTaskIndex = null;
+    
+    // Fetch all tasks from backend
+    async function fetchTasks() {
+        try {
+            const response = await fetch('/api/tasks');  // Added leading slash
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const tasks = await response.json();
+            renderTasks(tasks);
+        } catch (error) {
+            showNotification('Error fetching tasks');
+            console.error('Fetch error:', error);
+        }
+    }
+    
+    // Render tasks to the DOM
+    function renderTasks(tasks) {
+        taskList.innerHTML = '';
+        
+        if (tasks.length === 0) {
+            taskList.innerHTML = '<div class="task-item">No tasks added yet</div>';
+            return;
+        }
+        
+        tasks.forEach((task, index) => {
+            const taskItem = document.createElement('div');
+            taskItem.className = 'task-item';
+            taskItem.dataset.index = index;
+            
+            taskItem.innerHTML = `
+                <div class="task-status ${task.completed ? 'completed' : 'pending'}">
+                    ${task.completed ? '✔ Completed' : '❌ Pending'}
+                </div>
+                <div class="task-text">${task.task}</div>
+            `;
+            
+            taskItem.addEventListener('click', () => {
+                // Toggle selection
+                document.querySelectorAll('.task-item').forEach(item => {
+                    item.style.backgroundColor = '';
+                });
+                
+                if (selectedTaskIndex === index) {
+                    selectedTaskIndex = null;
+                } else {
+                    selectedTaskIndex = index;
+                    taskItem.style.backgroundColor = '#e3f2fd';
+                }
+            });
+            
+            taskList.appendChild(taskItem);
+        });
+    }
+    
+    // Add new task
+    async function addTask() {
+        const taskText = taskInput.value.trim();
+        
+        if (!taskText) {
+            showNotification('Please enter a task');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ task: taskText })
+            });
+            
+            if (response.ok) {
+                taskInput.value = '';
+                fetchTasks();
+                showNotification('Task added successfully');
+            } else {
+                const error = await response.json();
+                showNotification(error.error || 'Failed to add task');
+            }
+        } catch (error) {
+            showNotification('Error adding task');
+            console.error('Add task error:', error);
+        }
+    }
+    
+    // Complete selected task
+    async function completeTask() {
+        if (selectedTaskIndex === null) {
+            showNotification('Please select a task to complete');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/tasks/${selectedTaskIndex}/complete`, {
+                method: 'PUT'
+            });
+            
+            if (response.ok) {
+                fetchTasks();
+                selectedTaskIndex = null;
+                const result = await response.json();
+                showNotification(result.message);
+            } else {
+                const error = await response.json();
+                showNotification(error.error || 'Failed to complete task');
+            }
+        } catch (error) {
+            showNotification('Error completing task');
+            console.error('Complete task error:', error);
+       
+            }
+        }
+        
+        // Show productivity
+        async function showProductivity() {
+            try {
+                const response = await fetch('/api/productivity');
+                const data = await response.json();
+                
+                if (data.message) {
+                    showModal('Productivity Analysis', data.message);
+                } else {
+                    showModal(
+                        'Productivity Analysis',
+                        `Your current completion rate: ${(data.completion_rate * 100).toFixed(2)}%`
+                    );
+                }
+            } catch (error) {
+                showNotification('Error fetching productivity');
+                console.error(error);
+            }
+        }
+        
+        // Show motivation
+        async function showMotivation() {
+            try {
+                const name = prompt('Enter your name (optional)') || 'Friend';
+                const response = await fetch(`/motivate?name=${encodeURIComponent(name)}`);
+                const data = await response.json();
+                showModal('Motivational Message', data.message);
+            } catch (error) {
+                showNotification('Error getting motivation');
+                console.error(error);
+            }
+        }
+        
+        // Show modal dialog
+        function showModal(title, content) {
+            modalTitle.textContent = title;
+            modalContent.textContent = content;
+            modal.style.display = 'flex';
+        }
+        
+        // Hide modal
+        function hideModal() {
+            modal.style.display = 'none';
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Event listeners
+        addBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        completeBtn.addEventListener('click', completeTask);
+        productivityBtn.addEventListener('click', showProductivity);
+        motivateBtn.addEventListener('click', showMotivation);
+        closeModal.addEventListener('click', hideModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) hideModal();
+        });
+        
+        // Initialize
+        fetchTasks();
+    </script>
+</body>
+</html>
